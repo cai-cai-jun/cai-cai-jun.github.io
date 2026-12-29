@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="John Doe">
+
+
+
+
+
+<title>你的 Steam“红信”，可能不是真的：一次创意工坊 mod 投毒的取证复盘 | 菜菜のblog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">saisi&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/tag">Tags</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">saisi&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/tag">Tags</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">你的 Steam“红信”，可能不是真的：一次创意工坊 mod 投毒的取证复盘</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">John Doe</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 28, 2026&nbsp;&nbsp;15:33:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/%E5%AE%89%E5%85%A8%E5%88%86%E6%9E%90/">安全分析</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <h1 id="你的-Steam“红信”，可能不是真的：一次创意工坊-mod-投毒的取证复盘"><a href="#你的-Steam“红信”，可能不是真的：一次创意工坊-mod-投毒的取证复盘" class="headerlink" title="你的 Steam“红信”，可能不是真的：一次创意工坊 mod 投毒的取证复盘"></a>你的 Steam“红信”，可能不是真的：一次创意工坊 mod 投毒的取证复盘</h1><p><img src="/image/hongxin_00_%E5%B0%81%E9%9D%A2.jpg" alt="封面"></p>
+<p>2026 年 12 月 17 日傍晚，一位社团成员的 Steam 客户端弹出了一条“帐户提醒”：帐户可能被他人登录过，功能已被限制，请“联系 Steam 客服”。</p>
+<p>弹窗的样式和文案与 Steam 官方的“账户疑似被劫持”警报完全一致。但检查后发现，账号没有任何封禁记录，绑定邮箱里也没有 Steam 发来的邮件。这条“红信”是假的，弹窗来自一个游戏 mod。</p>
+<p>下面复盘整个过程：恶意代码做了什么，我们是怎么查出来的，以及遇到时该怎么处理。</p>
+<h2 id="一、恶意代码做了什么"><a href="#一、恶意代码做了什么" class="headerlink" title="一、恶意代码做了什么"></a>一、恶意代码做了什么</h2><p><strong>起因是一组 mod。</strong> 11 月 23 日中午，这台电脑为《杀戮尖塔 2》订阅了一组角色立绘类 mod。其中一个（创意工坊编号 3838976517，现已下架）里带有一个动态链接库文件（DLL），同组的另一个“兼容”类 mod 会在游戏启动时把它加载进来。</p>
+<p><strong>DLL 加载约两秒后，Steam 客户端的文件被改写了。</strong> 对比投毒程序自己留下的备份，可以看到一共改了三处：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>steamui&#x2F;sp.js</td>
+<td>文件末尾追加了 6374 字节的代码</td>
+<td>恶意代码本体</td>
+</tr>
+<tr>
+<td>steamui&#x2F;index.html</td>
+<td>多了一行加载 sp.js 的脚本标签</td>
+<td>让恶意代码随客户端启动</td>
+</tr>
+<tr>
+<td>steam.cfg（新建）</td>
+<td>写入 <code>BootStrapperInhibitAll=enable</code> 等配置</td>
+<td>阻止客户端通过自我更新修复文件</td>
+</tr>
+</tbody></table>
+<p>第二处值得单独说明。在被篡改的那个客户端版本里，index.html 原本已经不再加载 sp.js。攻击者把恶意代码追加到这个“闲置”脚本的末尾，再给 index.html 加一行引用，就把一段本不会执行的代码重新接进了客户端。</p>
+<p><strong>随后是 24 天的潜伏。</strong> 追加的代码每隔约 30 秒访问一次攻击者服务器上的开关文件（gate.php），询问是否开始：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">每隔 30 秒：</span><br><span class="line">    请求 gate.php</span><br><span class="line">    返回 on   → 立即开始</span><br><span class="line">    返回 off  → 继续等待</span><br><span class="line">    返回日期 → 到该日期开始（预设为北京时间 2027-01-17 00:00）</span><br></pre></td></tr></table></figure>
+
+<p>攻击者没有等到预设日期，而是在 12 月 17 日提前打开了开关。</p>
+<h2 id="二、假的“红信”是怎么弹出来的"><a href="#二、假的“红信”是怎么弹出来的" class="headerlink" title="二、假的“红信”是怎么弹出来的"></a>二、假的“红信”是怎么弹出来的</h2><p><img src="/image/hongxin_01_%E6%94%BB%E5%87%BB%E9%93%BE.jpg" alt="攻击链"></p>
+<p>Steam 客户端的界面是一个内嵌浏览器，界面里打开哪个页面由脚本决定。恶意代码做了下面几件事：</p>
+<ol>
+<li><strong>替换页面地址。</strong> 它改写了客户端里“把页面名解析成地址”的函数，把“客服消息”“帮助页面”这几个入口指向攻击者的服务器。</li>
+<li><strong>唤起官方弹窗。</strong> 开关打开后，它调用客户端自带的 <code>steam://open/supportalert</code> 协议唤起“客服提醒”窗口，每个会话最多连发 8 次。窗口是客户端自己的，窗口里加载的网页是假的。</li>
+<li><strong>克隆官方页面。</strong> 假页面照搬了 Steam 官方“账户疑似被劫持”模板的文案和样式，页面里的常见问题链接仍然指向 Steam 官方网站，只有“联系 Steam 客服”按钮被换成了攻击者的实时聊天页。</li>
+<li><strong>伪造新消息提示。</strong> 它把未读通知数设为 1 并播放官方提示音，让人注意到弹窗。聊天页每 3 秒轮询一次消息，“客服”发来的内容会及时出现。</li>
+<li><strong>跟踪当前登录账号。</strong> 它每 6 秒读取一次当前登录的账号 ID 和账号名，并更新到假页面的链接里。同一台电脑上切换账号，弹窗里的“帐户提醒”也会跟着变。</li>
+<li><strong>阻止外传链接。</strong> 它拦截了针对该域名的右键菜单和复制操作，受害者很难把链接发给别人求助。</li>
+</ol>
+<p>假页面的地址形如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hxxps://cloudnexusplatform[.]top/steamhelper.html?u=&lt;账号名&gt;&amp;d=&lt;SteamID&gt;&amp;a=&lt;标识&gt;</span><br></pre></td></tr></table></figure>
+
+<p>账号 ID 在感染时就被写进了恶意代码，运行后还会随当前登录的账号更新。每台被感染的电脑还有一个各自的标识，对应关系保存在攻击者服务器上。</p>
+<h2 id="三、怎么查出真凶"><a href="#三、怎么查出真凶" class="headerlink" title="三、怎么查出真凶"></a>三、怎么查出真凶</h2><p>账号没有封禁记录，说明问题出在客户端本地。排查时用到了三类证据：</p>
+<ul>
+<li><strong>文件改动。</strong> steam.cfg 在默认安装中通常不存在，它的出现本身就是异常。sp.js 约 16 MB，无法逐行查看，但和备份对比后发现，差异全部集中在文件末尾，前后各有一个固定标记。</li>
+<li><strong>mod 的运行日志。</strong> 那组 mod 被退订后，其中一个 mod 的日志文件留在了本地，记录了三次启动时加载 DLL 的时间和完整路径。</li>
+<li><strong>客户端的浏览记录。</strong> Steam 界面的浏览历史库里，能查到假页面第一次加载的准确时间（12 月 17 日 18:14:58），以及之后的每次加载。</li>
+</ul>
+<p>把时间对齐，因果关系就清楚了：</p>
+<p><img src="/image/hongxin_02_%E6%97%B6%E9%97%B4%E7%BA%BF.jpg" alt="时间线"></p>
+<p>日志显示 DLL 在 12:37:23 被加载，客户端脚本在 12:37:25 被改写。这组 mod 在当天下午就被批量退订，但客户端文件里的改动不会随退订消失，所以一直潜伏到 24 天后。</p>
+<h2 id="四、怎么判断和处理"><a href="#四、怎么判断和处理" class="headerlink" title="四、怎么判断和处理"></a>四、怎么判断和处理</h2><p><strong>先判断真假。</strong></p>
+<ul>
+<li>Steam 官方的帐户提醒不会提供实时聊天的“客服”，更不会要求扫码付款或提供验证码。</li>
+<li>真的被限制功能时，账号资料页会有封禁标记，注册邮箱也会收到 Steam 的邮件。</li>
+<li>假页面虽然样式相同，但“客服”只能通过聊天页面联系。</li>
+</ul>
+<p><strong>再清除。</strong> 本例采用的做法如下：</p>
+<ol>
+<li>退订来源不明的 mod，尤其是带有 DLL 或可执行文件的。</li>
+<li>正常退出 Steam 客户端。</li>
+<li>删除安装目录下的 steam.cfg，以及 steamui 目录里被修改的文件。</li>
+<li>重新启动 Steam。steam.cfg 被删除后，客户端会恢复自我更新，把被改动的文件替换掉。本例中客户端直接更新到了新版本。</li>
+<li>在另一台可信设备上修改密码，检查 API 密钥和已授权的设备。</li>
+</ol>
+<p>清除之后要复查：确认没有再出现异常弹窗，并在 steamui 目录中搜索恶意域名和标记，结果应为空。</p>
+<h2 id="五、几点提醒"><a href="#五、几点提醒" class="headerlink" title="五、几点提醒"></a>五、几点提醒</h2><ul>
+<li>能加载代码的 mod 风险最高。除了替换贴图和模型的 mod，带有 DLL、脚本或外部程序的 mod 在运行前要多想一想。</li>
+<li>“工坊审核不通过，加群领取”是这类攻击常见的分发方式。本例中，同批下架的另一个 mod 在简介里留下了群号，以“获取工坊发不了的皮肤”为由引流。</li>
+<li>2026 年下半年以来，多家安全厂商和游戏厂商通报过同类事件，涉及壁纸软件和多款游戏的创意工坊。受害者主要的损失是被假客服诱导付款。</li>
+<li>订阅和退订只影响 mod 本身。如果带代码的 mod 已经运行过，应该检查客户端文件有没有被改动。</li>
+</ul>
+<hr>
+<p>参考资料：</p>
+<ul>
+<li>火绒安全：《Steam 创意工坊黑产新动向：假红信诈骗升级》</li>
+<li>《逃离鸭科夫》官方公告：《关于创意工坊恶意 MOD 的处理与防护建议》</li>
+</ul>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>John Doe</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://cai-cai-jun.github.io/2026/12/28/Steam%E5%81%87%E7%BA%A2%E4%BF%A1%E5%8F%96%E8%AF%81%E5%A4%8D%E7%9B%98/">https://cai-cai-jun.github.io/2026/12/28/Steam%E5%81%87%E7%BA%A2%E4%BF%A1%E5%8F%96%E8%AF%81%E5%A4%8D%E7%9B%98/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/Steam/"># Steam</a>
+                    
+                        <a href="/tags/%E6%81%B6%E6%84%8F%E8%BD%AF%E4%BB%B6/"># 恶意软件</a>
+                    
+                        <a href="/tags/%E5%8F%96%E8%AF%81/"># 取证</a>
+                    
+                        <a href="/tags/%E7%A4%BE%E4%BC%9A%E5%B7%A5%E7%A8%8B/"># 社会工程</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+                <a class="prev" rel="prev" href="/2026/12/28/%E4%BA%94%E7%81%B5%E4%BB%99%E6%B6%AF%E5%BD%95Mod%E6%BF%80%E6%B4%BB%E6%9C%BA%E5%88%B6%E9%80%86%E5%90%91%E5%88%86%E6%9E%90/">一个付费Mod的激活机制是怎么被拆开的：五灵仙涯录v2.85逆向分析</a>
+            
+            
+            <a class="next" rel="next" href="/2026/11/29/%E5%8F%8D%E5%BC%B9Shell%E4%BB%8E%E5%8E%9F%E7%90%86%E5%88%B0%E5%85%A8%E9%93%BE%E8%B7%AF%E5%AE%9E%E6%88%98/">反弹Shell从原理到全链路实战</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© John Doe | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>

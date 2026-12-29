@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="John Doe">
+
+
+
+
+
+<title>一个付费Mod的激活机制是怎么被拆开的：五灵仙涯录v2.85逆向分析 | 菜菜のblog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">saisi&#39;s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/tag">Tags</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">saisi&#39;s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/tag">Tags</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">一个付费Mod的激活机制是怎么被拆开的：五灵仙涯录v2.85逆向分析</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">John Doe</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 28, 2026&nbsp;&nbsp;16:30:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B/">逆向工程</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <p>2026 年 12 月初，我对《五灵仙涯录》（《鬼谷八荒》的一个付费 Mod）v2.85 版本的激活机制做了一次逆向分析，目标是弄清楚它的付费验证是怎么实现的，以及这套验证是否可靠。</p>
+<p>这篇文章记录分析的思路和过程，<strong>不包含任何工具、密钥或可以直接照抄使用的参数</strong>。</p>
+<hr>
+<h2 id="一、目标与边界"><a href="#一、目标与边界" class="headerlink" title="一、目标与边界"></a>一、目标与边界</h2><p>分析对象是 Mod 的核心程序集 <code>MOD_wlxyl.dll</code>，以及它随包发布的配置文件。整个过程只做静态分析和离线计算：反编译代码、还原字符串、分析加密算法，没有启动游戏去动态调试，也没有在别人机器上部署任何东西。</p>
+<p>先说结论，后面的内容都是围绕它展开的：</p>
+<blockquote>
+<p>签名算法本身没有问题，问题在于<strong>验证签名用的公钥放在了玩家可以随意修改的文件里</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="二、第一道门：字符串混淆"><a href="#二、第一道门：字符串混淆" class="headerlink" title="二、第一道门：字符串混淆"></a>二、第一道门：字符串混淆</h2><p>用 ilspy 反编译 DLL，得到一百多个源码文件。打开后发现，代码里的字符串几乎全是乱码，真正的字符串在运行时才解码出来。</p>
+<p>这类混淆的思路是：把所有字符串拼成一大块数据存进程序，再用一段固定的变换还原。它的强度取决于两点：变换是否足够复杂，以及密钥是否真的保密。实际分析时，这块数据用的是逐字节和位置相关的固定值异或，属于最简单的一类。按照同样的规则离线跑一遍，1146 条字符串全部还原。</p>
+<p>除了字符串混淆，代码里还有几处“障眼法”：没有意义的编码往返、查询不存在信息的 WMI 语句、随机生成的无意义标识。这些对静态分析都没有实际阻碍。</p>
+<p><strong>体会</strong>：运行时要执行的解码逻辑必然在程序里。字符串混淆能拖延时间，不能保守秘密。</p>
+<hr>
+<h2 id="三、第二道门：游戏自带的配置加密"><a href="#三、第二道门：游戏自带的配置加密" class="headerlink" title="三、第二道门：游戏自带的配置加密"></a>三、第二道门：游戏自带的配置加密</h2><p>Mod 的很多重要数据不在 DLL 里，而是放在游戏的本地化配置表 <code>LocalText.json</code> 中。这个文件经过游戏官方工具 <code>EncryptMult</code> 加密，所有 Mod 共用这一套。</p>
+<p>反汇编游戏本体中对应的函数后，加密的结构很清楚：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">文件 = 21 字节文件头 + 密文</span><br><span class="line"></span><br><span class="line">密文[i] = 明文[i] + K[i mod 23]   (mod 256)</span><br></pre></td></tr></table></figure>
+
+<p>也就是说，它是一种<strong>周期为 23 字节的加法密码</strong>，本质上是把古典的维吉尼亚密码换到了字节层面，而且密钥对全体 Mod 相同。</p>
+<p>破解它不需要知道密钥，只需要一段“已知的明文”。配置文件是 JSON，开头和内部有大量可以猜到的结构（括号、引号、固定的键名）。拿猜测的明文和密文逐字节相减，就得到密钥的片段；如果片段呈现 23 字节的循环规律，就说明猜对了。实际操作中，几个字节的已知明文就足以恢复完整的密钥，之后整个文件可以解密、修改，再按同样的规则加密回去。</p>
+<p><strong>体会</strong>：重复密钥的加法密码对已知明文攻击毫无抵抗力。更关键的是，这把密钥是所有 Mod 共享的，只要它泄露一次，所有依赖它保护的内容都等于明文。</p>
+<hr>
+<h2 id="四、第三道门：梳理激活判定"><a href="#四、第三道门：梳理激活判定" class="headerlink" title="四、第三道门：梳理激活判定"></a>四、第三道门：梳理激活判定</h2><p>字符串还原之后，激活逻辑就可以读了。界面显示“已激活”的条件是下面四条中任意一条成立：</p>
+<ol>
+<li>注册表里保存的快照与当前 Steam 账号一致；</li>
+<li>注册表里保存的快照与当前机器指纹一致；</li>
+<li>当前 Steam 账号在配置文件的白名单里；</li>
+<li>状态文件中的激活码通过了 ECDSA 签名验证。</li>
+</ol>
+<p>除此之外，代码里还保留着几条更弱的路径：一个写死在程序里的后门字符串，输入后直接标记为已激活；把“QQ 目录下是否存在特定文件夹”当作购买凭证；以及几种由 Steam 账号或机器指纹经过可逆变换算出来的激活码。这些路径的共同问题是：判定所依据的东西（字符串、文件夹、可逆变换）都不需要作者的私钥就能满足。</p>
+<p>读到这里，最初的判断是：这个 Mod 的激活基本形同虚设。</p>
+<hr>
+<h2 id="五、转折：界面显示已激活，内容却没有解锁"><a href="#五、转折：界面显示已激活，内容却没有解锁" class="headerlink" title="五、转折：界面显示已激活，内容却没有解锁"></a>五、转折：界面显示已激活，内容却没有解锁</h2><p>实测时发现了一个矛盾的现象：输入后门字符串后，激活界面确实显示“已激活”，但进入游戏后付费内容仍然提示未激活，退出游戏再看，激活状态也消失了。</p>
+<p>继续追查代码，才找到真正的原因。<strong>界面的“已激活”和付费内容的放行是两套判定</strong>：</p>
+<ul>
+<li>上面那些条件只影响激活界面的显示；</li>
+<li>付费内容在触发时，会另外检查三个状态文件，要求三个文件中都含有对同一个身份（Steam 账号或设备指纹）的有效 ECDSA 签名，并且每次触发都重新验证；</li>
+<li>每次进入游戏世界时，注册表里保存的激活快照会被清除。</li>
+</ul>
+<p>所以前面那些“弱点”在这个版本里只能骗过界面，并不能解锁内容。从代码上看，也不存在一个可以离线算出来的通用激活码：正版激活码是用作者私钥对 Steam 账号做的 ECDSA 签名，没有私钥就伪造不出来。</p>
+<p><strong>体会</strong>：只读一部分代码就下结论很容易出错。这次如果没有实测，报告里就会把几条实际上无效的路径写成严重漏洞。</p>
+<hr>
+<h2 id="六、真正的问题：公钥放在了哪里"><a href="#六、真正的问题：公钥放在了哪里" class="headerlink" title="六、真正的问题：公钥放在了哪里"></a>六、真正的问题：公钥放在了哪里</h2><p>既然签名算法可靠，问题就只剩下验证这一步。继续读验证代码，发现公钥并不是编译在 DLL 里的，而是<strong>每次验证时从配置表中读取一个词条</strong>。</p>
+<p>正常的信任关系应该是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">作者私钥 ──签名──&gt; 激活码 ──验证──&gt; 作者公钥（写死在程序里）</span><br></pre></td></tr></table></figure>
+
+<p>而这个 Mod 实际是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">作者私钥 ──签名──&gt; 激活码 ──验证──&gt; 配置表里的公钥</span><br><span class="line">                                        ↑</span><br><span class="line">                                玩家可读写的文件</span><br></pre></td></tr></table></figure>
+
+<p>结合前面的结论：配置表的加密已经被破解，Mod 也没有对配置文件做任何完整性校验。那么理论上，把配置表里的公钥换成自己的公钥，再用对应的私钥签名，验证就会通过。整个过程不需要修改 DLL，通过比对文件哈希来检测篡改也会失效。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">攻击者私钥 ──签名──&gt; 自制激活码 ──验证──&gt; 被替换成攻击者的公钥</span><br></pre></td></tr></table></figure>
+
+<p>这类问题的根源不在算法，而在<strong>信任锚的位置</strong>：用来判断“是否可信”的那个值，存放在不可信的地方。</p>
+<p>需要说明的是，这一点是通过代码分析得出的结论。各个组件（加密可逆、公钥确实存放在配置表中、状态文件格式）都经过离线验证，但完整的绕过流程<strong>没有在游戏里跑通</strong>：实测时 Mod 弹出了“公钥已篡改”的提示，付费内容仍然处于锁定状态，所以这里只能把它当作一条理论上的攻击路径。</p>
+<hr>
+<h2 id="七、顺带发现的两个缺陷"><a href="#七、顺带发现的两个缺陷" class="headerlink" title="七、顺带发现的两个缺陷"></a>七、顺带发现的两个缺陷</h2><p>分析过程中还发现了两个和破解无关、但会影响正版用户的问题。</p>
+<p><strong>输错激活码会锁死正版功能。</strong> 在激活界面提交任何内容，无论最终是否通过验证，这个内容都会先被写入状态文件。正版用户手滑输错一次，或者尝试过来路不明的激活码，三个状态文件的一致性就被破坏，付费内容会被锁住，只能重新输入正确的激活码恢复。正确的做法是验证通过之后再写入。</p>
+<p><strong>特定输入会让界面卡死。</strong> 在没有登录 Steam 的环境下输入 86 位的激活码，代码会进入一个无法结束的循环填充，界面冻结。</p>
+<hr>
+<h2 id="八、加固建议"><a href="#八、加固建议" class="headerlink" title="八、加固建议"></a>八、加固建议</h2><p>如果要加固这套机制，可以考虑以下几点，按优先级排列。</p>
+<ol>
+<li><strong>把公钥放进 DLL。</strong> 配置表里可以保留一份作为诱饵，运行时两者比对，不一致就说明配置被改过。</li>
+<li><strong>每个版本更换签名密钥对。</strong> 这样攻击者准备好的密钥、改好的配置和签好的激活码，在版本更新后全部作废。</li>
+<li><strong>删除多余的判定路径。</strong> 后门字符串、目录检测、可逆变换的激活码、注册表快照，在这个版本里已经不能解锁内容，留着只会误伤正版用户。</li>
+<li><strong>让验证结果和内容绑定。</strong> 目前验证只返回一个“是或否”，修改程序把这个结果固定为“是”就能绕过。如果付费内容本身用密钥加密，而密钥只有在验证通过后才在内存中解开，那么仅修改判定结果就不够了。</li>
+<li><strong>接受纯客户端校验的极限。</strong> 代码在玩家电脑上运行，就没有绝对防篡改的办法。合理的目标是让破解的成本高于购买的价格，并且让破解版在更新后很快失效。</li>
+</ol>
+<p>值得一提的是，这个 Mod 有一处设计值得保留：每次激活操作都会用一个 RSA 公钥加密后写入日志，只有持有对应私钥的一方才能解密查看。它不能阻止破解，但可以在事后追溯激活码的传播情况。</p>
+<hr>
+<h2 id="九、总结"><a href="#九、总结" class="headerlink" title="九、总结"></a>九、总结</h2><p>这次分析并没有用到很高深的技术，用到的都是经典方法：反编译、还原字符串、已知明文攻击、阅读验证逻辑。一个付费 Mod 的保护被逐层拆开，主要原因是三个设计上的问题：</p>
+<ul>
+<li>把字符串混淆和游戏自带的弱加密当成了保密手段；</li>
+<li>激活判定有多条路径并存，其中几条并不依赖作者的私钥；</li>
+<li>最关键的验证公钥没有存放在可靠的位置。</li>
+</ul>
+<p>对开发者来说，值得记住的原则是：<strong>放在客户端的对称密钥都不是秘密，验证所依赖的信任锚必须和程序绑定在一起。</strong></p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>John Doe</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://cai-cai-jun.github.io/2026/12/28/%E4%BA%94%E7%81%B5%E4%BB%99%E6%B6%AF%E5%BD%95Mod%E6%BF%80%E6%B4%BB%E6%9C%BA%E5%88%B6%E9%80%86%E5%90%91%E5%88%86%E6%9E%90/">https://cai-cai-jun.github.io/2026/12/28/%E4%BA%94%E7%81%B5%E4%BB%99%E6%B6%AF%E5%BD%95Mod%E6%BF%80%E6%B4%BB%E6%9C%BA%E5%88%B6%E9%80%86%E5%90%91%E5%88%86%E6%9E%90/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2019 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B/"># 逆向工程</a>
+                    
+                        <a href="/tags/%E6%BF%80%E6%B4%BB%E6%9C%BA%E5%88%B6/"># 激活机制</a>
+                    
+                        <a href="/tags/ECDSA/"># ECDSA</a>
+                    
+                        <a href="/tags/%E4%BF%A1%E4%BB%BB%E9%94%9A/"># 信任锚</a>
+                    
+                        <a href="/tags/%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%AE%89%E5%85%A8/"># 客户端安全</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/28/Steam%E5%81%87%E7%BA%A2%E4%BF%A1%E5%8F%96%E8%AF%81%E5%A4%8D%E7%9B%98/">你的 Steam“红信”，可能不是真的：一次创意工坊 mod 投毒的取证复盘</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© John Doe | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/Siricee/hexo-theme-Chic" target="_blank">Chic</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>

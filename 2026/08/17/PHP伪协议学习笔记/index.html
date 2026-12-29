@@ -602,8 +602,57 @@
 </tr>
 </tbody></table>
 <hr>
+<h1 id="compress-zlib"><a href="#compress-zlib" class="headerlink" title="compress.zlib:&#x2F;&#x2F;"></a>compress.zlib:&#x2F;&#x2F;</h1><p>套在文件外面的<strong>透明解压层</strong>（压缩家族：<code>compress.zlib://</code>、<code>compress.bzip2://</code>）。正常用途：读 <code>.gz</code> 文件时自动解压，代码不用关心压缩。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">普通读取:   flag.php ──────────────→ 函数</span><br><span class="line">zlib读取:   flag.php → [zlib解压层] → 函数</span><br><span class="line">                        ↑ 解压失败时 PHP7 透传原文 / PHP8 报错</span><br></pre></td></tr></table></figure>
+
+<h3 id="语法-5"><a href="#语法-5" class="headerlink" title="语法"></a>语法</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">compress.zlib://&lt;文件路径&gt;</span><br><span class="line">compress.bzip2://&lt;文件路径&gt;    ← 同家族</span><br></pre></td></tr></table></figure>
+
+<h3 id="CTF-实战：is-file-盲区"><a href="#CTF-实战：is-file-盲区" class="headerlink" title="CTF 实战：is_file 盲区"></a>CTF 实战：is_file 盲区</h3><p><code>is_file()</code> 只认真实文件，对伪协议一律返回 false → <strong>反向检查 <code>!is_file()</code> 反而给伪协议开门</strong>；<code>highlight_file()</code> 走 stream 层能穿透 wrapper 读源码：</p>
+<figure class="highlight php"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span>(!<span class="title function_ invoke__">is_file</span>(<span class="variable">$file</span>)) <span class="title function_ invoke__">highlight_file</span>(<span class="variable">$file</span>);</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">?file=compress.zlib://flag.php</span><br></pre></td></tr></table></figure>
+
+<h3 id="版本差异（关键坑）"><a href="#版本差异（关键坑）" class="headerlink" title="版本差异（关键坑）"></a>版本差异（关键坑）</h3><table>
+<thead>
+<tr>
+<th>PHP 版本</th>
+<th>对非 gzip 数据的行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7.x</td>
+<td>解压失败但把<strong>原始内容透传</strong> → flag 直接泄露</td>
+</tr>
+<tr>
+<td>8.x</td>
+<td>直接报错 <code>Failed to open stream: operation failed</code></td>
+</tr>
+</tbody></table>
+<p>flag.php 不是压缩文件，能读到内容纯粹是 PHP 7 的宽容行为，PHP 8 靶机此路不通。</p>
+<h3 id="家族视角"><a href="#家族视角" class="headerlink" title="家族视角"></a>家族视角</h3><p><code>php://filter</code> 被逐词封禁（rot13&#x2F;base64&#x2F;string → filter）时，压缩家族是下一个武器库：<code>compress.zlib://</code>、<code>compress.bzip2://</code>、<code>zip://</code>、<code>phar://</code>。</p>
+<h3 id="注意-3"><a href="#注意-3" class="headerlink" title="注意"></a>注意</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前置条件</td>
+<td>zlib 扩展（默认自带）</td>
+</tr>
+<tr>
+<td>绕过 is_file 检查</td>
+<td>✅ 伪协议天然绕过</td>
+</tr>
+<tr>
+<td>PHP 8 兼容性</td>
+<td>❌ 非压缩数据直接报错</td>
+</tr>
+</tbody></table>
+<hr>
 <h1 id="glob"><a href="#glob" class="headerlink" title="glob:&#x2F;&#x2F;"></a>glob:&#x2F;&#x2F;</h1><p>按通配符匹配文件路径，<strong>可绕过 <code>open_basedir</code> 限制</strong>。</p>
-<h3 id="语法-5"><a href="#语法-5" class="headerlink" title="语法"></a>语法</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">glob://&lt;通配符表达式&gt;</span><br></pre></td></tr></table></figure>
+<h3 id="语法-6"><a href="#语法-6" class="headerlink" title="语法"></a>语法</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">glob://&lt;通配符表达式&gt;</span><br></pre></td></tr></table></figure>
 
 <table>
 <thead>
@@ -646,7 +695,7 @@
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">file_get_contents(&#x27;/flag.txt&#x27;)</span><br><span class="line">    → PHP 检查路径是否在 open_basedir 范围内 → ❌ 拦截</span><br><span class="line"></span><br><span class="line">opendir(&#x27;glob:///*&#x27;)</span><br><span class="line">    → PHP stream wrapper 层处理 → 不经过 open_basedir 检查 → ✅ 通过</span><br></pre></td></tr></table></figure>
 
 <p>这个过程可以理解为：<code>open_basedir</code> 检查的是”你要打开哪个文件”，而 <code>glob://</code> 做的是”给我匹配这个模式的路径列表”——前者查路径，后者查模式，绕过成功。</p>
-<h3 id="注意-3"><a href="#注意-3" class="headerlink" title="注意"></a>注意</h3><table>
+<h3 id="注意-4"><a href="#注意-4" class="headerlink" title="注意"></a>注意</h3><table>
 <thead>
 <tr>
 <th>项目</th>
